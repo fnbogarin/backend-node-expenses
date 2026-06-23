@@ -1,0 +1,77 @@
+export const messages = {
+  bot: {
+    start: 'Hola! Enviame un gasto como "cafe 1200" o "$2500 supermercado" y lo guardo.',
+    help: [
+      "Envia un mensaje de gasto con un monto y una descripcion.",
+      "Ejemplos:",
+      "cafe 1200",
+      "$2500 supermercado",
+      "taxi 8.50 USD",
+      "",
+      "Comandos:",
+      "/expenses - muestra gastos recientes",
+      "/top - muestra los 10 gastos mas altos",
+      "/totalbyday - muestra totales de hoy por categoria",
+      "/totalbymonth - muestra totales de este mes por categoria",
+      "/totalbymonthtousd - calcula el total de este mes en dolares",
+      "/totalbyyear - muestra totales de este año por categoria",
+      "/getfeesbymonth - calcula comisiones del mes en pesos",
+      "/help - muestra esta ayuda",
+    ].join("\n"),
+    chatNotFound: "No pude identificar este chat.",
+    chatOrUserNotFound: "No pude identificar este chat o usuario.",
+    noExpensesYet: "Todavia no hay gastos registrados.",
+    noExpensesInRange: "No hay gastos registrados en ese periodo.",
+    invalidExpense: 'No pude leer ese gasto. Proba con algo como "cafe 1200".',
+    askDollarRate: "Ingresá el valor actual del dolar.",
+    invalidDollarRate: 'No pude leer ese valor del dolar. Proba con algo como "1200" o "1.200,50".',
+    expenseSaved: (description: string, amount: string, category: string): string =>
+      `Guardado: ${description} - ${amount} (${category})`,
+    feesByMonthTotal: (month: string, total: string): string =>
+      `${month}\nTotal de comisiones convertido: ${total}`,
+    totalByMonthToUsd: (month: string, total: string, dollarRate: string): string =>
+      `${month}\nTotal gastado en dolares: ${total}\nValor dolar usado: ${dollarRate}`,
+    userNotAllowed: "No tenes permiso para usar este bot.",
+    unexpectedError: "Ocurrio un error al procesar tu mensaje.",
+  },
+  logs: {
+    telegramUseAttempt: (
+      userId: number | string,
+      username: string,
+      chatId: number | string,
+      messageText: string,
+    ): string =>
+      `Telegram bot use attempt: user=${userId} username=${username} chat=${chatId} message="${messageText}"`,
+    unknown: "unknown",
+    noUsername: "no username",
+    nonTextUpdate: "non-text update",
+    telegramBotError: "Telegram bot error",
+    serverListening: (port: number): string => `Server listening on port ${port}`,
+    telegramBotStarted: "Telegram bot started",
+    shutdown: (signal: NodeJS.Signals): string => `${signal} received. Shutting down...`,
+    startupFailed: "Failed to start application",
+  },
+  errors: {
+    invalidPort: "PORT must be a positive integer",
+    invalidAllowedUserIds:
+      "TELEGRAM_ALLOWED_USER_IDS must be a comma-separated list of positive integers",
+    missingTelegramBotToken: "TELEGRAM_BOT_TOKEN is required",
+  },
+  expenses: {
+    defaultDescription: "Gasto",
+    categories: {
+      groceries: "Supermercado y carniceria",
+      dining: "Comida y salidas",
+      delivery: "Delivery",
+      fuel: "Combustible",
+      transport: "Transporte",
+      health: "Salud",
+      services: "Servicios",
+      construction: "Construccion",
+      kiosk: "Kiosko",
+      family: "Familia",
+      fees: "Comisiones",
+      other: "Otros",
+    },
+  },
+} as const;

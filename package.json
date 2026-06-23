@@ -1,0 +1,38 @@
+{
+  "name": "expense-bot",
+  "version": "1.0.0",
+  "description": "Telegram expense tracker bot built with TypeScript, Express, Telegraf, MongoDB, and Mongoose.",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "docker:build": "docker build -t expense-bot-app .",
+    "docker:rebuild": "docker build --no-cache -t expense-bot-app .",
+    "backup:mongo": "npm run build && node dist/scripts/backup-mongo.js",
+    "restore:mongo": "npm run build && node dist/scripts/restore-mongo.js",
+    "suggest:expense-categories": "npm run build && node dist/scripts/suggest-expense-categories.js",
+    "recategorize:expenses": "npm run build && node dist/scripts/recategorize-expenses.js",
+    "sanitize:expense-categories": "npm run build && node dist/scripts/sanitize-expense-categories.js"
+  },
+  "keywords": [
+    "telegram",
+    "expenses",
+    "typescript",
+    "mongodb"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mongoose": "^8.9.5",
+    "telegraf": "^4.16.3"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.10.7",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.7.3"
+  }
+}
