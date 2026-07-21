@@ -1,6 +1,5 @@
 import { Schema, model } from "mongoose";
 
-import { expenseCategories } from "./expense.category";
 import type { Expense } from "./expense.types";
 
 const expenseSchema = new Schema<Expense>(
@@ -28,7 +27,6 @@ const expenseSchema = new Schema<Expense>(
     category: {
       type: String,
       required: true,
-      enum: expenseCategories,
       default: "other",
       index: true,
     },

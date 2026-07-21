@@ -1,5 +1,5 @@
 import { connectMongo, disconnectMongo } from "../db/mongo";
-import { categorizeExpense, expenseCategories } from "../expenses/expense.category";
+import { categorizeExpenseWithCustomKeywords, normalizeCategoryName } from "../expenses/expense.category";
 import { ExpenseModel } from "../expenses/expense.model";
 import type { ExpenseCategory } from "../expenses/expense.types";
 
@@ -9,8 +9,6 @@ interface ScriptOptions {
   fromCategory?: ExpenseCategory;
   dryRun: boolean;
 }
-
-const knownCategories = new Set<ExpenseCategory>(expenseCategories);
 
 const parseOptions = (): ScriptOptions => {
   const options: ScriptOptions = {
@@ -42,11 +40,7 @@ const parseOptions = (): ScriptOptions => {
         options.chatId = Number(value);
         break;
       case "--from-category":
-        if (!knownCategories.has(value as ExpenseCategory)) {
-          throw new Error(`Unknown category: ${value}`);
-        }
-
-        options.fromCategory = value as ExpenseCategory;
+        options.fromCategory = normalizeCategoryName(value);
         options.all = false;
         break;
       default:
@@ -91,13 +85,14 @@ const recategorizeExpenses = async (): Promise<void> => {
     return;
   }
 
-  const recategorizations = expenses
-    .map((expense) => ({
+  const recategorizations = (
+    await Promise.all(expenses.map(async (expense) => ({
       _id: expense._id,
       description: expense.description,
       previousCategory: expense.category,
-      nextCategory: categorizeExpense(expense.description),
-    }))
+      nextCategory: await categorizeExpenseWithCustomKeywords(expense.description),
+    })))
+  )
     .filter((expense) => expense.previousCategory !== expense.nextCategory);
 
   if (recategorizations.length === 0) {

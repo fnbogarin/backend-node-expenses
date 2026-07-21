@@ -1,19 +1,16 @@
 import type { Document, Types } from "mongoose";
 
-export type ExpenseCategory =
-  | "groceries"
-  | "dining"
-  | "delivery"
-  | "fuel"
-  | "transport"
-  | "health"
-  | "services"
-  | "construction"
-  | "kiosk"
-  | "family"
-  | "debt_payments"
-  | "fees"
-  | "other";
+export type ExpenseCategory = string;
+
+export interface ExpenseCategoryKeyword {
+  _id: Types.ObjectId;
+  category: ExpenseCategory;
+  keywords: string[];
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export type ExpenseCategoryKeywordDocument = ExpenseCategoryKeyword & Document;
 
 export interface Expense {
   _id: Types.ObjectId;
