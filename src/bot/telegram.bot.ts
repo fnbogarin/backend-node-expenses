@@ -1,3 +1,5 @@
+import https from "https";
+
 import { Telegraf } from "telegraf";
 
 import { env } from "../config/env";
@@ -16,7 +18,15 @@ import {
 } from "./commands";
 
 export const createTelegramBot = (): Telegraf => {
-  const bot = new Telegraf(env.telegramBotToken);
+  const bot = new Telegraf(env.telegramBotToken, {
+    telegram: {
+      agent: new https.Agent({
+        family: 4,
+        keepAlive: true,
+        keepAliveMsecs: 10000,
+      }),
+    },
+  });
 
   bot.use(async (ctx, next) => {
     const userId = ctx.from?.id ?? messages.logs.unknown;
