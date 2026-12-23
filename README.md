@@ -31,6 +31,7 @@ You can save an expense by sending a message with an amount and a description:
 coffee 1200
 $2500 groceries
 taxi 8.50 USD
+refund -1200
 ```
 
 Expenses are automatically categorized from their description with simple keyword rules.

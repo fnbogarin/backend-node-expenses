@@ -73,6 +73,7 @@ Supported amount/currency forms include:
 - `$2500 groceries`
 - `taxi 8.50 USD`
 - `8,50 EUR`
+- `refund -1200`
 
 Currency defaults:
 

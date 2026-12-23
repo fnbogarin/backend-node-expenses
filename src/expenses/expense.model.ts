@@ -17,7 +17,6 @@ const expenseSchema = new Schema<Expense>(
     amount: {
       type: Number,
       required: true,
-      min: 0,
     },
     description: {
       type: String,
