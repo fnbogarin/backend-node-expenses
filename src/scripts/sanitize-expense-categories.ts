@@ -1,5 +1,5 @@
 import { connectMongo, disconnectMongo } from "../db/mongo";
-import { categorizeExpense } from "../expenses/expense.category";
+import { categorizeExpenseWithCustomKeywords } from "../expenses/expense.category";
 import { ExpenseModel } from "../expenses/expense.model";
 
 const missingCategoryFilter = {
@@ -20,16 +20,16 @@ const sanitizeExpenseCategories = async (): Promise<void> => {
   }
 
   const result = await ExpenseModel.bulkWrite(
-    expenses.map((expense) => ({
+    await Promise.all(expenses.map(async (expense) => ({
       updateOne: {
         filter: { _id: expense._id },
         update: {
           $set: {
-            category: categorizeExpense(expense.description),
+            category: await categorizeExpenseWithCustomKeywords(expense.description),
           },
         },
       },
-    })),
+    }))),
   );
 
   console.log(`Sanitized ${result.modifiedCount} expenses with missing categories.`);

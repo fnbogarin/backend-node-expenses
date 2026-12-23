@@ -9,7 +9,13 @@ import {
   listRecentExpenses,
   updateExpenseFromEditor,
 } from "./expense.service";
-import { expenseCategories } from "./expense.category";
+import {
+  deleteCustomCategoryKeywords,
+  listCategoryKeywordRules,
+  listAvailableCategories,
+  normalizeCategoryName,
+  saveCustomCategoryKeywords,
+} from "./expense.category";
 import { getCriptoDollarSellingRate } from "./dollar-rate.service";
 import type { Expense, ExpenseEditorInput, ExpenseQueryFilters } from "./expense.types";
 
@@ -104,9 +110,38 @@ const parseRequiredCategory = (value: unknown): ExpenseEditorInput["category"] |
     return null;
   }
 
-  return expenseCategories.includes(value as ExpenseEditorInput["category"])
-    ? (value as ExpenseEditorInput["category"])
-    : null;
+  const category = normalizeCategoryName(value);
+
+  return category || null;
+};
+
+const parseRequiredKeywords = (value: unknown): string[] | null => {
+  if (typeof value === "string") {
+    return value
+      .split(",")
+      .map((keyword) => keyword.trim())
+      .filter(Boolean);
+  }
+
+  if (!Array.isArray(value) || !value.every((keyword) => typeof keyword === "string")) {
+    return null;
+  }
+
+  return value.map((keyword) => keyword.trim()).filter(Boolean);
+};
+
+const parseCategoryKeywordInput = (body: { category?: unknown; keywords?: unknown }): {
+  category: string;
+  keywords: string[];
+} | null => {
+  const category = parseRequiredCategory(body.category);
+  const keywords = parseRequiredKeywords(body.keywords);
+
+  if (!category || !keywords || keywords.length === 0) {
+    return null;
+  }
+
+  return { category, keywords };
 };
 
 const parseExpenseEditorInput = (body: {
@@ -208,6 +243,71 @@ const toApiExpense = (expense: Expense) => ({
   description: expense.description,
   category: expense.category,
   createdAt: expense.createdAt.toISOString(),
+});
+
+router.get("/categories", async (_req, res, next) => {
+  try {
+    const [categories, rules] = await Promise.all([
+      listAvailableCategories(),
+      listCategoryKeywordRules(),
+    ]);
+
+    res.json({ categories, rules });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post("/categories", async (req, res, next) => {
+  try {
+    const input = parseCategoryKeywordInput(req.body);
+
+    if (!input) {
+      res.status(400).json({ error: "Invalid category payload" });
+      return;
+    }
+
+    const rule = await saveCustomCategoryKeywords(input.category, input.keywords);
+    const categories = await listAvailableCategories();
+
+    res.status(201).json({ categories, rule });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.patch("/categories/:category", async (req, res, next) => {
+  try {
+    const category = parseRequiredCategory(req.params.category);
+    const keywords = parseRequiredKeywords(req.body.keywords);
+
+    if (!category || !keywords || keywords.length === 0) {
+      res.status(400).json({ error: "Invalid category payload" });
+      return;
+    }
+
+    const rule = await saveCustomCategoryKeywords(category, keywords);
+    const categories = await listAvailableCategories();
+
+    res.json({ categories, rule });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.delete("/categories/:category", async (req, res, next) => {
+  try {
+    const wasDeleted = await deleteCustomCategoryKeywords(req.params.category);
+
+    if (!wasDeleted) {
+      res.status(404).json({ error: "Category not found" });
+      return;
+    }
+
+    res.sendStatus(204);
+  } catch (error) {
+    next(error);
+  }
 });
 
 router.post("/expenses", async (req, res, next) => {

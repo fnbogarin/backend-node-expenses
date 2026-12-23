@@ -11,7 +11,7 @@ interface MongoBackup {
   collections: Record<string, Record<string, unknown>[]>;
 }
 
-const defaultMongoUri = "mongodb://localhost:27017/expense-bot";
+const defaultMongoUri = process.env.MONGO_URI || "mongodb://localhost:27017/expense-bot";
 
 const dateFields = new Set(["createdAt", "updatedAt"]);
 
@@ -69,5 +69,6 @@ restoreMongo()
     process.exitCode = 1;
   })
   .finally(async () => {
+    console.log(defaultMongoUri, 'in use')
     await mongoose.disconnect();
   });

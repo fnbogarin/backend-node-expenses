@@ -1,7 +1,7 @@
 import type { FilterQuery } from "mongoose";
 
 import { ExpenseModel } from "./expense.model";
-import { categorizeExpense } from "./expense.category";
+import { categorizeExpenseWithCustomKeywords } from "./expense.category";
 import type {
   CreateExpenseInput,
   Expense,
@@ -56,12 +56,14 @@ const buildExpenseFilter = (filters: ExpenseQueryFilters = {}): FilterQuery<Expe
 };
 
 export const createExpense = async (input: CreateExpenseInput): Promise<Expense> => {
+  const category = await categorizeExpenseWithCustomKeywords(input.parsed.description);
+
   return ExpenseModel.create({
     userId: input.userId,
     chatId: input.chatId,
     amount: input.parsed.amount,
     description: input.parsed.description,
-    category: categorizeExpense(input.parsed.description),
+    category,
     currency: input.parsed.currency,
     rawText: input.rawText,
   });

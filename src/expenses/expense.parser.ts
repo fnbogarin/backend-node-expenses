@@ -1,7 +1,7 @@
 import type { ExpenseParserResult } from "./expense.types";
 import { messages } from "../i18n/es";
 
-const amountPattern = /(?:^|\s)([$€£])?\s*(\d+(?:[.,]\d{1,2})?)(?:\s*(ARS|USD|EUR|GBP))?(?:\s|$)/i;
+const amountPattern = /(?:^|\s)([+-]?)\s*([$€£])?\s*(\d+(?:[.,]\d{1,2})?)(?:\s*(ARS|USD|EUR|GBP))?(?:\s|$)/i;
 
 const currencyBySymbol: Record<string, string> = {
   $: "ARS",
@@ -22,10 +22,10 @@ export const parseExpense = (text: string): ExpenseParserResult | null => {
     return null;
   }
 
-  const [matchedText, symbol, amountText, currencyText] = match;
-  const amount = Number(amountText.replace(",", "."));
+  const [matchedText, sign, symbol, amountText, currencyText] = match;
+  const amount = Number(`${sign}${amountText.replace(",", ".")}`);
 
-  if (!Number.isFinite(amount) || amount <= 0) {
+  if (!Number.isFinite(amount) || amount === 0) {
     return null;
   }
 
